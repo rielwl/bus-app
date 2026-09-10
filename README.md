@@ -3,7 +3,7 @@
 A phone-sized Singapore bus app that answers one question the schedule cannot: **should you go
 now, or stay dry?**
 
-Live at **https://rielwl.github.io/busApp/**
+Live at **https://rielwl.github.io/bus-app/**
 
 Two tabs:
 
