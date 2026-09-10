@@ -131,3 +131,151 @@ export function recommend(input: RecommendInput): Recommendation {
     `It is dry, the forecast is clear${forecastText ? ` ("${forecastText}")` : ''}, and ${bus.toLowerCase()} is ${minutes(etaSeconds)} away.`,
   );
 }
+
+// --- journey planning ------------------------------------------------------
+
+/** Slack on arrival below which the deadline counts as tight rather than safe. */
+export const TIGHT_SLACK_S = 300;
+
+export interface JourneyAdviceInput {
+  /** Live ETA of the bus you would board, or null when none is running. */
+  etaSeconds: number | null;
+  /** Time needed to walk to the boarding stop. */
+  walkSeconds: number;
+  /** True when every reported bus leaves before you could reach the stop. */
+  missedFirstBus: boolean;
+  service: string;
+  rainMm: number;
+  forecastText?: string | null;
+  /** Seconds to spare against a "reach by" deadline; null when none is set. */
+  slackSeconds: number | null;
+  /** Minutes of the trip spent outdoors - both walks plus the wait. */
+  exposedSeconds: number;
+}
+
+/**
+ * The same four verdicts as the single-stop view, but weighed against a whole
+ * door-to-door trip: how long you are exposed to the weather, and whether you
+ * still make your deadline.
+ *
+ * Order matters - first match wins:
+ *  1. Nothing running                     -> WAIT
+ *  2. Deadline already unreachable        -> RUN (nothing to gain by dawdling)
+ *  3. Bus leaves before you could walk it -> RUN
+ *  4. Tight deadline                      -> RUN if you must hurry, else LEAVE NOW
+ *  5. Heavy rain with slack to spare      -> WAIT
+ *  6. Light rain                          -> LEAVE NOW when close, else WAIT
+ *  7. Rain forecast, long exposure        -> LEAVE NOW
+ *  8. Comfortable slack                   -> NO RUSH
+ */
+export function recommendJourney(input: JourneyAdviceInput): Recommendation {
+  const {
+    etaSeconds,
+    walkSeconds: walk,
+    missedFirstBus,
+    service,
+    rainMm,
+    forecastText,
+    slackSeconds,
+    exposedSeconds,
+  } = input;
+
+  const bus = `Bus ${service}`;
+  const wetSoon = isWetForecast(forecastText);
+  const raining = rainMm > 0;
+  const heavy = rainMm >= HEAVY_RAIN_MM;
+  const exposure = Math.round(exposedSeconds / 60);
+  const spare = etaSeconds === null ? null : etaSeconds - walk;
+
+  const make = (verdict: Verdict, headline: string, reason: string): Recommendation => ({
+    verdict,
+    headline,
+    reason,
+  });
+
+  if (etaSeconds === null) {
+    return make(
+      'WAIT',
+      'Nothing to catch',
+      `No live arrivals for ${bus.toLowerCase()} at your boarding stop. It may have stopped for the night — check a later departure or another route.`,
+    );
+  }
+
+  if (slackSeconds !== null && slackSeconds < 0) {
+    return make(
+      'RUN',
+      'You are behind',
+      `Even leaving now, the best trip (${bus.toLowerCase()}) arrives about ${Math.abs(Math.round(slackSeconds / 60))} minutes past your deadline. Go straight away and you may still make up some of it.`,
+    );
+  }
+
+  if (missedFirstBus) {
+    return make(
+      'RUN',
+      'Sprint or lose it',
+      `${bus} reaches the stop before you could walk there (${minutes(walk)} away). Run and you might make it; otherwise you are on the next one.`,
+    );
+  }
+
+  if (slackSeconds !== null && slackSeconds < TIGHT_SLACK_S) {
+    if (spare !== null && spare <= RUN_WINDOW_S) {
+      return make(
+        'RUN',
+        'Tight — go now',
+        `Only about ${Math.round(slackSeconds / 60)} minutes of slack, and ${bus.toLowerCase()} is at the stop in ${minutes(etaSeconds)}. Run for it.`,
+      );
+    }
+    return make(
+      'LEAVE NOW',
+      'No slack left',
+      `This trip lands roughly ${Math.round(slackSeconds / 60)} minutes before your deadline${raining ? ', and it is raining' : ''}. Leave now — missing ${bus.toLowerCase()} makes you late.`,
+    );
+  }
+
+  if (spare !== null && spare <= RUN_WINDOW_S) {
+    return make(
+      'RUN',
+      'Go, go, go',
+      `${bus} arrives in ${minutes(etaSeconds)} and the stop is ${minutes(walk)} away${raining ? ', in the rain' : ''}. That is too close to walk.`,
+    );
+  }
+
+  if (heavy) {
+    return make(
+      'WAIT',
+      'Sit this one out',
+      `Heavy rain (${rainMm.toFixed(1)} mm in 5 min) and you would be outside for about ${exposure} minutes of this trip. You have time in hand — let ${bus.toLowerCase()} go and wait for it to ease.`,
+    );
+  }
+
+  if (raining) {
+    if (exposure <= 10) {
+      return make(
+        'LEAVE NOW',
+        'Walk it, quickly',
+        `Light rain (${rainMm.toFixed(1)} mm), but only about ${exposure} minutes of this trip is out in the open. Go for ${bus.toLowerCase()} now and you will barely feel it.`,
+      );
+    }
+    return make(
+      'WAIT',
+      'Stay under cover',
+      `It is drizzling and roughly ${exposure} minutes of this trip is exposed. You have slack — let it pass, and catch ${bus.toLowerCase()} after.`,
+    );
+  }
+
+  if (wetSoon && exposure >= 10) {
+    return make(
+      'LEAVE NOW',
+      'Beat the weather',
+      `Dry now, but the forecast says "${forecastText}" and about ${exposure} minutes of this trip is outdoors. Catch ${bus.toLowerCase()} before it turns.`,
+    );
+  }
+
+  return make(
+    'NO RUSH',
+    'Take your time',
+    slackSeconds !== null
+      ? `Dry, and this trip arrives with about ${Math.round(slackSeconds / 60)} minutes to spare. ${bus} is ${minutes(etaSeconds)} away.`
+      : `Dry outside and ${bus.toLowerCase()} is ${minutes(etaSeconds)} away. Nothing to rush for.`,
+  );
+}

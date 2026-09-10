@@ -99,3 +99,22 @@ export function sampleForecast() {
 export const SAMPLE_STOP_LIST: BusStop[] = Object.entries(SAMPLE_STOPS).map(
   ([code, [lng, lat, name, road]]) => ({ code, lng, lat, name, road }),
 );
+
+/**
+ * A trimmed slice of services.json covering the sample stops, so the trip
+ * planner still returns a journey when the network data fails to load.
+ */
+export const SAMPLE_SERVICES: Record<string, { name: string; routes: string[][] }> = {
+  '133': {
+    name: 'Ang Mo Kio Int ⇄ Shenton Way Ter',
+    routes: [['60011', '07361', '07369', '07379', '01012']],
+  },
+  '13': {
+    name: 'Bedok Int ⇄ Upp Serangoon',
+    routes: [['07379', '07369', '07361', '60011', '28009']],
+  },
+  '61': {
+    name: 'Eunos Int ⇄ Bukit Batok Int',
+    routes: [['07369', '60011', '01012']],
+  },
+};

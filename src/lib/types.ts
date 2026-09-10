@@ -60,3 +60,18 @@ export interface Recommendation {
   headline: string;
   reason: string;
 }
+
+export interface LatLng {
+  lat: number;
+  lng: number;
+}
+
+/** Either end of a planned trip: a chosen bus stop, or the device's location. */
+export interface Place {
+  kind: 'stop' | 'here';
+  label: string;
+  lat: number;
+  lng: number;
+  /** Set when `kind` is 'stop'. */
+  code?: string;
+}

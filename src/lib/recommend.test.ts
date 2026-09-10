@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isWetForecast, recommend } from './recommend';
+import { isWetForecast, recommend, recommendJourney } from './recommend';
 
 const base = { rainMm: 0, forecastText: 'Partly Cloudy (Day)' };
 const verdict = (over: Partial<Parameters<typeof recommend>[0]>) =>
@@ -70,5 +70,92 @@ describe('recommend', () => {
 
   it('names the service in the explanation when known', () => {
     expect(recommend({ etaSeconds: 60, rainMm: 0, service: '133' }).reason).toContain('Bus 133');
+  });
+});
+
+describe('recommendJourney', () => {
+  const trip = (over: Partial<Parameters<typeof recommendJourney>[0]> = {}) =>
+    recommendJourney({
+      etaSeconds: 600,
+      walkSeconds: 180,
+      missedFirstBus: false,
+      service: '13',
+      rainMm: 0,
+      forecastText: 'Partly Cloudy (Day)',
+      slackSeconds: null,
+      exposedSeconds: 600,
+      ...over,
+    });
+
+  it('waits when the service is not running', () => {
+    expect(trip({ etaSeconds: null }).verdict).toBe('WAIT');
+  });
+
+  it('runs when the deadline is already blown', () => {
+    const r = trip({ slackSeconds: -420 });
+    expect(r.verdict).toBe('RUN');
+    expect(r.reason).toContain('7 minutes past');
+  });
+
+  it('runs when the bus arrives before you could walk to the stop', () => {
+    expect(trip({ missedFirstBus: true, etaSeconds: 60 }).verdict).toBe('RUN');
+  });
+
+  it('runs on a tight deadline with the bus nearly in', () => {
+    expect(trip({ slackSeconds: 120, etaSeconds: 300, walkSeconds: 180 }).verdict).toBe('RUN');
+  });
+
+  it('leaves now on a tight deadline when the bus is further out', () => {
+    expect(trip({ slackSeconds: 120, etaSeconds: 900, walkSeconds: 180 }).verdict).toBe('LEAVE NOW');
+  });
+
+  it('runs when the bus is imminent even with slack in hand', () => {
+    expect(trip({ etaSeconds: 300, walkSeconds: 180, slackSeconds: 3600 }).verdict).toBe('RUN');
+  });
+
+  it('shelters from heavy rain when the deadline allows', () => {
+    expect(trip({ rainMm: 4, slackSeconds: 3600 }).verdict).toBe('WAIT');
+  });
+
+  it('pushes through light rain when little of the trip is exposed', () => {
+    expect(trip({ rainMm: 0.4, exposedSeconds: 300 }).verdict).toBe('LEAVE NOW');
+  });
+
+  it('shelters from light rain when most of the trip is exposed', () => {
+    expect(trip({ rainMm: 0.4, exposedSeconds: 1200 }).verdict).toBe('WAIT');
+  });
+
+  it('beats an incoming shower when exposure is long', () => {
+    expect(trip({ forecastText: 'Thundery Showers', exposedSeconds: 900 }).verdict).toBe('LEAVE NOW');
+  });
+
+  it('ignores a forecast that barely touches you', () => {
+    expect(trip({ forecastText: 'Thundery Showers', exposedSeconds: 240 }).verdict).toBe('NO RUSH');
+  });
+
+  it('is relaxed when it is dry and there is time', () => {
+    expect(trip({ slackSeconds: 3600 }).verdict).toBe('NO RUSH');
+  });
+
+  it('always explains itself and names the bus', () => {
+    for (const etaSeconds of [null, 60, 600, 2000]) {
+      for (const rainMm of [0, 0.4, 5]) {
+        for (const slackSeconds of [null, -100, 120, 3600]) {
+          const r = recommendJourney({
+            etaSeconds,
+            walkSeconds: 180,
+            missedFirstBus: false,
+            service: '133',
+            rainMm,
+            forecastText: 'Light Rain',
+            slackSeconds,
+            exposedSeconds: 700,
+          });
+          expect(['RUN', 'LEAVE NOW', 'NO RUSH', 'WAIT']).toContain(r.verdict);
+          expect(r.reason.length).toBeGreaterThan(20);
+          expect(r.reason).toContain('133');
+        }
+      }
+    }
   });
 });

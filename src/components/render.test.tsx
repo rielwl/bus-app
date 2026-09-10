@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import App from '../App';
+import { StopView } from './StopView';
 import { ArrivalsList } from './ArrivalsList';
 import { StopSearch } from './StopSearch';
 import { VerdictCard } from './VerdictCard';
@@ -115,9 +116,18 @@ describe('rendering', () => {
     expect(html).toContain('chip active');
   });
 
-  it('renders the whole app shell in its loading state', () => {
+  it('renders the app shell with both tabs, planner first', () => {
     const html = renderToStaticMarkup(<App />);
     expect(html).toContain('Escape from CT Hub');
+    expect(html).toContain('Plan a trip');
+    expect(html).toContain('Just this stop');
+    // The planner is the default tab and waits on the route network.
+    expect(html).toContain('Loading bus network');
+    expect(html).toContain('Reach there by');
+  });
+
+  it('renders the single-stop tab in its loading state', () => {
+    const html = renderToStaticMarkup(<StopView stops={null} />);
     expect(html).toContain('skeleton');
     expect(html).toContain('Checking buses and skies');
   });

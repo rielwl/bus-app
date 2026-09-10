@@ -451,3 +451,416 @@ button:disabled {
   font-size: 0.8rem;
   color: var(--muted);
 }
+
+/* --- tabs --- */
+
+.tabs {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  margin-bottom: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.tab {
+  flex: 1;
+  background: transparent;
+  color: var(--muted);
+  border: none;
+  padding: 10px 8px;
+  font-size: 0.9rem;
+  border-radius: 9px;
+}
+
+.tab.active {
+  background: var(--surface-2);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+/* --- from / to rail --- */
+
+.planner {
+  margin-bottom: 0;
+}
+
+.rail {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px 8px;
+  align-items: center;
+}
+
+.rail .swap {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.picker {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.picker-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.pin {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  margin-top: 30px;
+  flex: none;
+  border: 2px solid var(--bg);
+}
+
+.pin-origin {
+  background: var(--norush);
+  box-shadow: 0 0 0 2px var(--norush);
+}
+
+.pin-dest {
+  background: var(--run);
+  box-shadow: 0 0 0 2px var(--run);
+}
+
+.picker label {
+  display: block;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+
+.picker-row {
+  display: flex;
+  gap: 6px;
+}
+
+.picker-row input {
+  font-size: 0.98rem;
+  padding: 11px 12px;
+}
+
+.geo {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--line);
+  padding: 0 13px;
+  font-size: 1.1rem;
+}
+
+.picker-error {
+  margin: 6px 0 0;
+  font-size: 0.78rem;
+  color: #ff9d94;
+}
+
+.picker-results {
+  position: absolute;
+  z-index: 20;
+  top: 100%;
+  left: 21px;
+  right: 0;
+  margin: 4px 0 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 12px 28px rgb(0 0 0 / 45%);
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.picker-results button {
+  width: 100%;
+  display: block;
+  text-align: left;
+  background: transparent;
+  color: var(--text);
+  border: none;
+  font-weight: 400;
+  padding: 8px 10px;
+  border-radius: 7px;
+}
+
+.picker-results button:hover {
+  background: var(--line);
+}
+
+.res-name {
+  display: block;
+  font-size: 0.9rem;
+}
+
+.res-meta {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.arrive-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.arrive-row label {
+  font-size: 0.8rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.arrive-row input {
+  flex: 0 1 auto;
+  width: auto;
+  padding: 9px 11px;
+  font-size: 0.95rem;
+}
+
+.linkish {
+  background: none;
+  border: none;
+  color: var(--muted);
+  text-decoration: underline;
+  padding: 4px;
+  font-weight: 400;
+  font-size: 0.8rem;
+}
+
+.primary.wide {
+  width: 100%;
+  margin-top: 14px;
+}
+
+/* --- journeys --- */
+
+.journeys {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.journey {
+  padding: 0;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+
+.journey.open {
+  border-color: var(--wait);
+}
+
+.journey-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: transparent;
+  color: var(--text);
+  border: none;
+  border-radius: 0;
+  padding: 13px 14px 6px;
+  text-align: left;
+  font-weight: 400;
+}
+
+.journey-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.bus-chip {
+  background: var(--wait);
+  color: #04101f;
+  font-weight: 700;
+  font-size: 0.84rem;
+  padding: 3px 9px;
+  border-radius: 6px;
+}
+
+.walk-chip {
+  font-size: 0.74rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.journey-times {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  white-space: nowrap;
+}
+
+.journey-times strong {
+  font-size: 1.05rem;
+}
+
+.arrive {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.journey-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 0 14px 13px;
+}
+
+.flag {
+  font-size: 0.7rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.flag.live {
+  color: #7ee2a8;
+  border-color: #2f6b4a;
+}
+.flag.best {
+  color: #cfe0ff;
+  border-color: #35618f;
+}
+.flag.ok {
+  color: #7ee2a8;
+  border-color: #2f6b4a;
+}
+.flag.late {
+  color: #ff9d94;
+  border-color: #7a3a34;
+}
+.flag.warn {
+  color: #ffd27d;
+  border-color: #6d5423;
+}
+
+.journey-detail {
+  padding: 0 14px 14px;
+  border-top: 1px solid var(--line);
+}
+
+.routemap {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 12px 0;
+  border-radius: 12px;
+}
+
+.rm-bg {
+  fill: #0e1626;
+  stroke: var(--line);
+}
+
+.rm-walk {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2.5;
+  stroke-dasharray: 2 6;
+  stroke-linecap: round;
+}
+
+.rm-ride-halo {
+  fill: none;
+  stroke: #04101f;
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rm-ride {
+  fill: none;
+  stroke: var(--wait);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rm-ride-2 {
+  stroke: var(--leave);
+}
+
+.rm-stop {
+  fill: var(--surface);
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
+.rm-transfer {
+  fill: var(--bg);
+  stroke: var(--leave);
+  stroke-width: 3;
+}
+
+.rm-origin {
+  fill: var(--norush);
+  stroke: var(--bg);
+  stroke-width: 2.5;
+}
+
+.rm-dest {
+  fill: var(--run);
+  stroke: var(--bg);
+  stroke-width: 2.5;
+}
+
+.legs {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+
+.leg {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 8px;
+  padding: 8px 0;
+  font-size: 0.86rem;
+  border-left: 2px solid var(--line);
+  margin-left: 10px;
+  padding-left: 12px;
+}
+
+.leg-icon {
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.leg-bus {
+  border-left-color: var(--wait);
+}
+
+.leg-sub {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.journey-detail .muted {
+  margin: 10px 0 0;
+}
