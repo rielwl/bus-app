@@ -11,7 +11,10 @@ import {
 import type { RouteCandidate } from './network';
 import type { Arrival, ServiceArrivals } from './types';
 
-const NOW = new Date('2026-09-10T13:00:00+08:00');
+// Built from local components, not an ISO offset: parseTargetTime works in
+// local clock time, so a fixed offset would make these tests pass in UTC+8 and
+// fail on a UTC CI runner.
+const NOW = new Date(2026, 8, 10, 13, 0, 0);
 
 const ride = (service: string, km: number, stopCount: number) => ({
   service,
